@@ -1,0 +1,58 @@
+title: Gh0st RAT Windows Service Persistence and RemoteAccess RouterManagers Hijack
+id: 8b2f9c44-1e72-4a6b-8d55-22b1c3d4e502
+status: experimental
+description: |
+  Detects Windows Service creation (Event ID 7045) or registry persistence modifications
+  (Sysmon EID 12/13) associated with Gh0st RAT variants:
+    1. Modification of HKLM\SYSTEM\CurrentControlSet\Services\RemoteAccess\RouterManagers\Ip
+       to force RemoteAccess to load a malicious DLL as SYSTEM (Splunk S8).
+    2. Installation of services with documented Gh0st RAT masqueraded names or binaries
+       staged in %ProgramFiles(x86)%\DIFXE\, %TEMP%, or C:\ProgramData\ (S7, S9).
+references:
+  - https://www.splunk.com/en_us/blog/security/detecting-ghost-rat-cloverplus-adware-loader-analysis.html
+  - https://www.nccgroup.com/research/decoding-network-data-from-a-gh0st-rat-variant/
+  - https://cybersecurity.att.com/blogs/labs-research/the-odd-case-of-a-gh0strat-variant
+author: Estai Zhassulan (Team 4 - CYB3003-ENG-1)
+date: 2026-12-05
+tags:
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1543.003
+  - attack.t1574.001
+  - attack.s0032
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_eid_7045:
+    EventID: 7045
+  selection_susp_svc_name:
+    ServiceName|contains:
+      - 'DirecastX'
+      - 'DirectX y'
+      - 'HIDMgr'
+      - 'RasconMan'
+      - 'TrkSvr'
+      - 'VNVP_GhostEmu'
+  selection_susp_imgpath:
+    ImagePath|contains:
+      - '\DIFXE\svchost.exe'
+      - 'C:\ProgramData\'
+      - '\Temp\'
+      - 'SVCHOST.DLL'
+  selection_sysmon_reg:
+    EventID:
+      - 12
+      - 13
+      - 14
+    TargetObject|contains:
+      - '\Services\RemoteAccess\RouterManagers\Ip'
+      - '\Services\DirecastX'
+      - '\Services\HIDMgr'
+      - '\Services\RasconMan'
+      - '\Services\TrkSvr'
+      - '\Services\VNVP_GhostEmu'
+  condition: (selection_eid_7045 and (selection_susp_svc_name or selection_susp_imgpath)) or selection_sysmon_reg
+falsepositives:
+  - Authorized RRAS (Routing and Remote Access) configuration changes by domain admins
+level: high

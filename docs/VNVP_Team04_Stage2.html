@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VNVP Team 04 — Stage 2: Gh0st RAT (Technique Analysis &amp; Detection Rules)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+    @top-left {
+      content: "VNVP Team 04 — Stage 2: Gh0st RAT (Technique Analysis & Detection Rules)";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8pt;
+      color: #64748b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.42;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font-size: 20pt;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.02em;
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 8.5pt;
+    color: #475569;
+  }
+  .pill {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+  .lead-box {
+    background: #f8fafc;
+    border-left: 4px solid #1e3a8a;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 9.5pt;
+  }
+  h2 {
+    font-size: 13.5pt;
+    color: #0f172a;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin: 18px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    color: #1e3a8a;
+    margin: 12px 0 6px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px 0; }
+  ul, ol { margin: 0 0 8px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.8pt;
+    page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; }
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.35;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 9px 11px;
+    margin: 6px 0 10px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+  }
+  .badge-pass {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 8pt;
+  }
+  .badge-warn {
+    display: inline-block;
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 8pt;
+  }
+  .callout {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin: 8px 0 10px 0;
+    font-size: 9pt;
+    page-break-inside: avoid;
+  }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>VNVP Team 04 — Stage 2: Gh0st RAT<br>Technique Analysis, Lab Implementation &amp; Detection Rules</h1>
+
+<div class="meta-bar">
+  <span class="pill">Course: VNVP (Narxoz University)</span>
+  <span class="pill">Group: CYB3003-ENG-1</span>
+  <span class="pill">Stage 2: Endterm (Week 15)</span>
+  <span class="pill">Specimen: Gh0st RAT (2009)</span>
+  <span class="pill">Date: 5 December 2026</span>
+</div>
+
+<div class="lead-box">
+  <strong>Defensive Scope &amp; Safety Compliance (Section 8):</strong> Continuing from Stage 1 (<code>VNVP_Team04_Stage1.pdf</code>), Team 4 implements the isolated Host-Only telemetry stack, conducts deep-dive defensive analyses of three Gh0st RAT technique clusters, and delivers <strong>3 YARA rules</strong> and <strong>4 Sigma rules</strong> validated against strictly benign emulation scripts and synthetic test fixtures. No live malware or functional attack code was written, compiled, or executed.
+</div>
+
+<h2>1. Team Ownership &amp; Stage 1 Verification Follow-Up</h2>
+
+<table>
+  <thead>
+    <tr><th style="width:22%">Member</th><th style="width:20%">Role</th><th>Stage 2 Deliverables Owned</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Balkybek Bauyrzhan</strong> (Captain)</td><td>Malware Analyst</td><td>Technique deep-dive analyses (Persistence/Masquerading, Injection/Evasion, C2 Framing/Obfuscation); resolution of Stage 1 verification items; Q&amp;A alignment</td></tr>
+    <tr><td><strong>Estai Zhassulan</strong></td><td>Detection Engineer</td><td>3 YARA rules, 4 Sigma rules, benign emulation scripts (<code>emulation/*.ps1</code>), synthetic TP/TN corpus generation, and automated validation harness</td></tr>
+    <tr><td><strong>Tanirbergen Bekzhan</strong></td><td>Defense Lead</td><td>Tuned Sysmon XML configuration (<code>sysmonconfig-gh0st-stage2.xml</code>), isolation verification script, VM2 fake-C2 Python listener, and 7-minute live demo runbook</td></tr>
+  </tbody>
+</table>
+
+<h3>1.1 Resolution of Stage 1 Open Items (Stage 1 Section 4.3)</h3>
+<table>
+  <thead>
+    <tr><th style="width:25%">Open Item from Stage 1</th><th>Stage 2 Resolution</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>ATT&amp;CK IDs (<code>T1685.005</code> vs <code>T1070.001</code>)</strong></td><td>Verified against MITRE ATT&amp;CK: <code>S0032</code> maps log clearing under <code>T1685.005</code> (<em>Disable or Modify Tools: Clear Windows Event Logs</em>), while classic/general log clearing also maps to <code>T1070.001</code> (<em>Indicator Removal: Clear Windows Event Logs</em>). Both produce Security EID <code>1102</code> / System EID <code>104</code>; both IDs are cited in Stage 2 rules.</td></tr>
+    <tr><td><strong>Sysmon Baseline Selection</strong></td><td>Selected and cited community baselines <strong>Olaf Hartong <code>sysmon-modular</code></strong> [S13] and <strong>SwiftOnSecurity <code>sysmon-config</code></strong> [S14], tuned into <code>lab/sysmonconfig-gh0st-stage2.xml</code> (schema <code>4.90</code>) covering Events 1, 3, 6, 7, 8, 11, 12, 13, 14, and 22.</td></tr>
+    <tr><td><strong>Source Inconsistencies (S2, S3, S7)</strong></td><td>Documented cleanly: S2 uses <code>INSTALL.EXE</code> and <code>SERVER.EXE</code> interchangeably for the classic dropper; S3 calls zlib compression "encryption" whereas S6/S10 confirm zlib is compression (<code>78 9C</code>) optionally wrapped in XOR/MyEncode or RC4 [S9, S10]; S7 uses <code>nbLGX</code> as the 2019 magic header and notes typosquatted service names (<code>DirecastX ytasda jrqq</code> vs <code>DirectX ytsda jrq</code>). Our rules cover all observed variants.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Deep-Dive Technique Analyses</h2>
+<p>Per the Team 4 Variant Brief (<em>"pick at least two"</em> from Remote access / C2 channel, service or Run-key persistence, process / service masquerading, and traffic obfuscation), we analyze three interconnected technique clusters spanning Gh0st RAT's persistence, evasion, and C2 layers.</p>
+
+<h3>2.1 Technique 1: Persistence &amp; Masquerading via Services, Run Keys, and <code>RemoteAccess</code> DLL Hijacking</h3>
+<p><strong>MITRE ATT&amp;CK:</strong> <code>T1543.003</code> (Windows Service), <code>T1569.002</code> (Service Execution), <code>T1547.001</code> (Registry Run Keys), <code>T1574.001</code> (DLL Hijacking), <code>T1218.011</code> (Rundll32), <code>T1036</code> (Masquerading).</p>
+<ul>
+  <li><strong>Mechanism:</strong> Classic Gh0st RAT packages install <code>SVCHOST.DLL</code> as a Windows service under <code>HKLM\SYSTEM\CurrentControlSet\Services\&lt;service&gt;</code> and query the registry key first to check prior installation [S1, S2]. Variants evolve this pattern to evade static service blocklists:
+    <ul>
+      <li><em>Service-Name &amp; Path Masquerading:</em> The 2019 variant copies itself to <code>%ProgramFiles(x86)%\DIFXE\svchost.exe</code> and registers typosquatted hardware-like services (<code>DirecastX ytasda jrqq</code>, <code>DirectX ytsda jrq</code>) [S7]. A 2018 Iron Tiger variant creates <code>HIDMgr</code>, <code>RasconMan</code>, and <code>TrkSvr</code> under <code>C:\ProgramData\</code> alongside a <code>rundll32.exe</code> entry in <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code> [S9].</li>
+      <li><em>Living-off-the-Land &amp; RouterManagers Hijack:</em> A loader analyzed by Splunk [S8] stages its DLL with a randomized non-standard extension at a single-level <code>C:\&lt;rand&gt;\</code> path, invokes it via <code>rundll32.exe</code>, and writes its DLL path into <code>HKLM\SYSTEM\CurrentControlSet\Services\RemoteAccess\RouterManagers\Ip</code>—forcing the legitimate <code>RemoteAccess</code> service to load the payload as <code>SYSTEM</code> without creating a new service name.</li>
+    </ul>
+  </li>
+  <li><strong>Observables &amp; Telemetry:</strong> Sysmon EID 1 (<code>rundll32.exe</code> with <code>%TEMP%</code>/<code>ProgramData</code>/<code>C:\&lt;rand&gt;\</code> paths or <code>Shellex</code> export [S7, S8]), Sysmon EID 11 (file creation in <code>\DIFXE\</code> or <code>ProgramData\</code>), Sysmon EID 12/13/14 (writes to <code>Run</code>, <code>Services\*</code>, and <code>RemoteAccess\RouterManagers\Ip</code>), and Windows System EID <code>7045</code> (new service installed).</li>
+  <li><strong>Defensive Control That Breaks This Step:</strong> Enable Windows System EID <code>7045</code> + Sysmon EID <code>12/13</code> auditing on <code>Services\</code> and <code>RemoteAccess\RouterManagers\Ip</code>, combined with AppLocker/WDAC blocking <code>rundll32.exe</code> from loading DLLs outside <code>System32</code>/<code>SysWOW64</code> [S8].</li>
+</ul>
+
+<h3>2.2 Technique 2: Execution Hiding, Thread Injection &amp; Anti-Forensic Log Wiping</h3>
+<p><strong>MITRE ATT&amp;CK:</strong> <code>T1055</code> (Process Injection), <code>T1036</code> (Masquerading), <code>T1014</code> (Rootkit), <code>T1685.005</code> / <code>T1070.001</code> (Clear Windows Event Logs).</p>
+<ul>
+  <li><strong>Mechanism:</strong> Once running, Gh0st RAT minimizes visibility across user-mode process lists, kernel hooks, and audit logs:
+    <ul>
+      <li><em>Service-Host Hosting &amp; Injection:</em> Memory forensics documented by Cysinfo [S6] shows Gh0st DLLs executing inside <code>svchost.exe</code>. The 2019 variant adds an undocumented opcode <code>Command_Create&amp;Inject</code> (<code>0x2c</code>) that spawns a target process and injects code into it [S7].</li>
+      <li><em>Kernel Hook Removal &amp; Log Wiping:</em> The classic package drops kernel driver <code>RESSDT.SYS</code> at startup to remove SSDT hooks installed by security/monitoring tools [S2, S10]. Newer builds expose <code>Command_Clean_Event</code> (<code>0x25</code>) to wipe local Windows Event Logs [S7].</li>
+    </ul>
+  </li>
+  <li><strong>Observables &amp; Telemetry:</strong> Sysmon EID 8 (<code>CreateRemoteThread</code> targeting <code>svchost.exe</code> from non-system parents), Sysmon EID 7 (unsigned/unexpected DLL loaded by <code>svchost.exe</code>), Sysmon EID 6 (unsigned <code>.sys</code> driver load), and Security EID <code>1102</code> / System EID <code>104</code> (audit log cleared).</li>
+  <li><strong>Defensive Control That Breaks This Step:</strong> Real-time off-host SIEM log forwarding (prevents local <code>Command_Clean_Event</code> tampering from erasing telemetry), Driver Signature Enforcement / HVCI (blocks unsigned <code>RESSDT.SYS</code>), and alerting on Sysmon EID 8 + EID 3 from anomalous <code>svchost.exe</code> paths.</li>
+</ul>
+
+<h3>2.3 Technique 3: <code>"Gh0st"</code>-Tagged C2 Protocol &amp; Traffic Obfuscation</h3>
+<p><strong>MITRE ATT&amp;CK:</strong> <code>T1095</code> (Non-Application Layer Protocol), <code>T1132.001</code> (Data Encoding: Standard Encoding), <code>T1573.001</code> (Encrypted Channel: Symmetric Cryptography), <code>T1568.001</code> (Dynamic Resolution).</p>
+
+<pre>+--------------------+----------------------+----------------------+------------------------------------------+
+| Bytes 0..4 (5 B)   | Bytes 5..8 (4 B LE)  | Bytes 9..12 (4 B LE) | Bytes 13..N (Variable)                   |
+| Cleartext Magic    | Total Packet Size    | Uncompressed Size    | Compressed / Obfuscated Payload          |
+| e.g. "Gh0st"       | header (13) + body   | original command len | zlib stream (78 9C ...) + MyEncode / RC4 |
++--------------------+----------------------+----------------------+------------------------------------------+</pre>
+
+<ul>
+  <li><strong>Mechanism:</strong> Gh0st RAT communicates over a persistent raw TCP socket using a 13-byte header [S3, S6]: a 5-byte magic tag (<code>Gh0st</code> by default [S2], or variant words such as <code>HEART</code>, <code>cb1st</code>, <code>Spidern</code>, <code>W0LFKO</code>, <code>DrAgOn</code> [S6], and <code>nbLGX</code> [S7]), a 4-byte little-endian total packet size, and a 4-byte little-endian uncompressed size, followed by a <strong>zlib-compressed</strong> payload starting with RFC 1950 header bytes <code>78 9C</code> [S3, S6]. Variants layer custom XOR-and-add obfuscation (<code>MyEncode</code>) [S10] or per-request <strong>RC4</strong> encryption [S9] over the stream or wrap the entire segment (<code>EA EE CC D3 B8</code> in 2019 [S7]), and mask C2 endpoints via Dynamic DNS (<code>mdzz2019.noip[.]cn</code>) [S7] or blog dead-drop pages (<code>blog[.]sina[.]com[.]cn</code>) [S8].</li>
+  <li><strong>Command &amp; Heartbeat Lifecycle:</strong> Upon check-in, the implant transmits <code>TOKEN_LOGIN</code> with OS version, build, service pack, and hostname [S3, S6], then sustains periodic <code>TOKEN_HEARTBEAT</code> beacons (opcodes <code>0x65</code>/<code>0x66</code> roughly every 10 s in S7) awaiting commands such as <code>COMMAND_AUDIO</code>, <code>COMMAND_WEBCAM</code>, <code>COMMAND_SYSTEM</code>, and <code>COMMAND_KILLPROCESS</code> [S3].</li>
+  <li><strong>Defensive Control That Breaks This Step:</strong> Egress firewalling restricting outbound raw TCP ports from workstation processes (especially non-browser/<code>svchost.exe</code> processes), IDS/YARA stream inspection on the 13-byte magic + <code>..\x00\x00..\x00\x00\x78\x9c</code> pattern [S6], and DNS monitoring (Sysmon EID 22) for dynamic DNS providers [S7, S8].</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>3. Isolated Lab Implementation &amp; Benign Emulation</h2>
+<p>Following the Stage 1 Lab Plan (Section 3.1–3.4), the telemetry stack uses Host-Only isolation (<code>192.168.56.0/24</code>) with no NAT, no bridge, and no internet routing:</p>
+<ul>
+  <li><strong>VM1 (Windows 10/11 Victim, <code>192.168.56.10</code>):</strong> Runs <code>lab/sysmonconfig-gh0st-stage2.xml</code> (installed via <code>sysmon64.exe -accepteula -i sysmonconfig-gh0st-stage2.xml</code>), pre-flight isolation check <code>lab/verify_isolation.ps1</code>, and our two benign safe-emulation scripts:
+    <ol>
+      <li><code>emulation/emulate_persistence_run_and_service.ps1</code> — safely emulates staging a <code>.dat</code> marker in <code>%TEMP%\vnvp_emulation\</code>, benign <code>rundll32.exe</code> telemetry, an <code>HKCU\...\Run</code> value pointing to <code>notepad.exe</code>, and (when elevated in VM1) a stopped dummy service <code>VNVP_GhostEmu_Svc</code>, with a mandatory <code>-Cleanup</code> switch.</li>
+      <li><code>emulation/emulate_gh0st_c2_beacon.ps1</code> — builds a genuine RFC 1950 zlib stream (<code>78 9C</code> + raw DEFLATE + big-endian Adler-32) wrapped in the exact 13-byte <code>Gh0st</code> header containing only the harmless ASCII string <code>VNVP_TEAM04_BENIGN_HEARTBEAT</code>, and transmits it over TCP to VM2.</li>
+    </ol>
+  </li>
+  <li><strong>VM2 (Ubuntu Monitor, <code>192.168.56.20</code>):</strong> Runs <code>tcpdump</code> alongside <code>lab/vm2_fake_c2_listener.py</code>, which parses incoming 13-byte headers, verifies magic tags and size fields, inflates the <code>78 9C</code> zlib payload, and logs the benign telemetry frame.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th style="width:14%">Sysmon EID</th><th style="width:24%">XML Filter Node</th><th>Stage 2 Gh0st RAT Target &amp; Tuned Criteria</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>EID 1</strong></td><td><code>ProcessCreate</code></td><td><code>rundll32.exe</code>, <code>sc.exe</code>, <code>svchost.exe</code>, <code>dwm.exe</code>, <code>wevtutil.exe</code>, executions in <code>\Temp\</code>, <code>C:\ProgramData\</code>, <code>\DIFXE\</code>, or <code>Shellex</code> / <code>Gh0st Update</code> args</td></tr>
+    <tr><td><strong>EID 3</strong></td><td><code>NetworkConnect</code></td><td>Outbound TCP from <code>svchost.exe</code>, <code>rundll32.exe</code>, <code>\Temp\</code>, <code>C:\ProgramData\</code>; documented ports <code>2011, 2013, 3654, 8000, 18076, 19931</code>; VM2 IP <code>192.168.56.20</code></td></tr>
+    <tr><td><strong>EID 6</strong></td><td><code>DriverLoad</code></td><td>Excludes Microsoft Windows signed drivers to surface unsigned drivers like <code>RESSDT.SYS</code></td></tr>
+    <tr><td><strong>EID 7</strong></td><td><code>ImageLoad</code></td><td>DLL loads inside <code>svchost.exe</code>/<code>rundll32.exe</code> and images loaded from <code>\Temp\</code>, <code>ProgramData\</code>, <code>SVCHOST.DLL</code>, <code>SqlVersion9.dll</code></td></tr>
+    <tr><td><strong>EID 8</strong></td><td><code>CreateRemoteThread</code></td><td>Remote threads targeting <code>svchost.exe</code>/<code>explorer.exe</code> or sourced from <code>\Temp\</code>, <code>ProgramData\</code>, <code>rundll32.exe</code></td></tr>
+    <tr><td><strong>EID 11</strong></td><td><code>FileCreate</code></td><td>Drops in <code>\DIFXE\</code>, <code>ProgramData\{HIDMgr,Rascon,TrkSvr}</code>, <code>\Temp\</code>, <code>.sys</code> drivers, and <code>\vnvp_emulation\</code></td></tr>
+    <tr><td><strong>EID 12/13/14</strong></td><td><code>RegistryEvent</code></td><td><code>Run</code> keys, <code>Services\*</code>, <code>RemoteAccess\RouterManagers\Ip</code>, <code>DirectX</code>/<code>DirecastX</code>, <code>HIDMgr</code>/<code>RasconMan</code>/<code>TrkSvr</code>, <code>VNVP_GhostEmu</code></td></tr>
+    <tr><td><strong>EID 22</strong></td><td><code>DnsQuery</code></td><td>Dynamic DNS (<code>noip.cn</code>, <code>no-ip.</code>, <code>dyndns.</code>), <code>blog.sina.com.cn</code> dead-drops, and <code>gh0st-emu.lab.local</code></td></tr>
+  </tbody>
+</table>
+
+<h2>4. Detection Engineering: YARA &amp; Sigma Rules</h2>
+
+<h3>4.1 YARA Rules (<code>rules/yara/</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:28%">Rule File &amp; Name</th><th style="width:16%">ATT&amp;CK</th><th>Detection Logic &amp; False-Positive Guard</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gh0st_rat_c2_magic_zlib.yar</code><br><em>Gh0st_RAT_C2_Magic_Zlib_Frame</em></td>
+      <td><code>T1095</code><br><code>T1132.001</code></td>
+      <td>Matches exact 13-byte C2 headers (<code>Gh0st</code>, <code>HEART</code>, <code>cb1st</code>, <code>W0LFK</code>, <code>DrAgO</code>, <code>nbLGX</code> + LE sizes <code>?? ?? 00 00 ?? ?? 00 00</code> + zlib <code>78 9C/01/DA</code>) or Cysinfo's <code>[a-zA-Z0-9:]{5,16}..\x00\x00..\x00\x00\x78\x9c</code> regex [S6]. Requires the full 13-byte framing before <code>78 9C</code> so ordinary ZIP/zlib archives do not trigger.</td>
+    </tr>
+    <tr>
+      <td><code>gh0st_rat_config_delimiters_and_exports.yar</code><br><em>Gh0st_RAT_Config_Delimiters_And_Commands</em></td>
+      <td><code>T1027</code>, <code>T1059</code><br><code>T1056.001</code><br><code>T1113</code>, <code>T1685.005</code></td>
+      <td>Requires either all three SentinelOne config delimiters (<code>AAAAAA</code>, <code>BBBBBB</code>, <code>PPPPPP</code>) [S10] paired with a command/export string, or &ge; 3 distinct protocol constants (<code>TOKEN_LOGIN</code>, <code>TOKEN_HEARTBEAT</code>, <code>COMMAND_AUDIO</code>, <code>COMMAND_WEBCAM</code>, <code>COMMAND_KILLPROCESS</code>, <code>COMMAND_CLEAN_EVENT</code>) [S3, S7], or <code>Shellex</code> + <code>Gh0st Update</code> [S7].</td>
+    </tr>
+    <tr>
+      <td><code>gh0st_rat_persistence_and_loader_indicators.yar</code><br><em>Gh0st_RAT_Persistence_And_Loader_Indicators</em></td>
+      <td><code>T1543.003</code><br><code>T1574.001</code><br><code>T1036</code>, <code>T1014</code></td>
+      <td>Correlates classic indicators (<code>SVCHOST.DLL</code> + <code>RESSDT.SYS</code> [S2]), Splunk's <code>RemoteAccess\RouterManagers\Ip</code> [S8], 2019 <code>DirecastX</code>/<code>DirectX</code>/<code>\DIFXE\svchost.exe</code> [S7], and 2018 <code>HIDMgr</code>+<code>RasconMan</code>+<code>TrkSvr</code> [S9]. Requires multi-indicator correlation to avoid single-string FPs.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.2 Sigma Rules (<code>rules/sigma/</code>)</h3>
+<table>
+  <thead>
+    <tr><th style="width:32%">Sigma Rule File</th><th style="width:16%">Logsource &amp; EID</th><th>ATT&amp;CK &amp; Detection Condition</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>win_sysmon_gh0st_rundll32_nonstandard_path.yml</code></td>
+      <td><code>process_creation</code><br>(Sysmon EID 1)</td>
+      <td><code>T1218.011</code>, <code>T1140</code> — Flags <code>rundll32.exe</code> executing files in <code>Temp</code>, <code>ProgramData</code>, non-standard extensions (<code>.dat/.tmp/.bin</code>), or calling <code>Shellex</code>, excluding standard <code>System32</code>/<code>SysWOW64</code> DLLs.</td>
+    </tr>
+    <tr>
+      <td><code>win_sysmon_gh0st_service_and_remoteaccess_persistence.yml</code></td>
+      <td><code>system</code> (EID 7045)<br>&amp; Sysmon EID 12–14</td>
+      <td><code>T1543.003</code>, <code>T1574.001</code> — Flags EID <code>7045</code> with masqueraded service names/paths (<code>DirecastX</code>, <code>HIDMgr</code>, <code>\DIFXE\svchost.exe</code>) or registry writes to <code>\Services\RemoteAccess\RouterManagers\Ip</code>.</td>
+    </tr>
+    <tr>
+      <td><code>win_sysmon_gh0st_run_key_rundll32_persistence.yml</code></td>
+      <td><code>registry_set</code><br>(Sysmon EID 12, 13)</td>
+      <td><code>T1547.001</code> — Flags writes to <code>CurrentVersion\Run</code> or <code>RunOnce</code> referencing <code>rundll32</code>, <code>ProgramData</code>, <code>\Temp\</code>, or <code>vnvp_emulation</code>.</td>
+    </tr>
+    <tr>
+      <td><code>win_sysmon_gh0st_svchost_anomalous_network_or_injection.yml</code></td>
+      <td><code>network_connection</code><br>(Sysmon EID 3, 8, 22)</td>
+      <td><code>T1055</code>, <code>T1036</code>, <code>T1095</code>, <code>T1568.001</code> — Flags non-system <code>CreateRemoteThread</code> into <code>svchost.exe</code>, <code>svchost.exe</code> running outside <code>System32</code>/<code>SysWOW64</code>, connections to documented C2 ports, or DynDNS/Sina dead-drop DNS queries.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Automated Validation &amp; Test Evidence</h2>
+<p>We built and executed <code>tests/run_stage2_validation.ps1</code> to verify every Stage 2 deliverable offline without altering the host Windows registry or system services. All <strong>26/26 automated checks passed</strong> (output saved in <code>tests/stage2_validation_report.md</code> and <code>tests/stage2_validation_results.json</code>):</p>
+
+<table>
+  <thead>
+    <tr><th style="width:22%">Test Category</th><th style="width:14%">Result</th><th>Observed Output &amp; Scope</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Sysmon XML Validation</strong></td>
+      <td><span class="badge-pass">1 / 1 PASS</span></td>
+      <td><code>sysmonconfig-gh0st-stage2.xml</code> parsed as valid XML (<code>schemaversion=4.90</code>) with all 8 required event filter blocks present (Events 1, 3, 6, 7, 8, 11, 12–14, 22).</td>
+    </tr>
+    <tr>
+      <td><strong>Benign Emulation &amp; Loopback C2 Frame</strong></td>
+      <td><span class="badge-pass">3 / 3 PASS</span></td>
+      <td>(1) Persistence <code>SafeSandbox</code> created trace JSON &amp; <code>-Cleanup</code> removed staging dir; (2) <code>emulate_gh0st_c2_beacon.ps1</code> generated 89-byte frame (<code>Gh0st</code> + LE sizes <code>89</code>/<code>82</code> + zlib <code>78 9C</code>) and inflated back to <code>VNVP_TEAM04_BENIGN_HEARTBEAT</code>; (3) Live loopback TCP exchange received 89 bytes with <code>Gh0st</code> + <code>78 9C</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>YARA Syntax &amp; Benign Corpus Tests</strong></td>
+      <td><span class="badge-pass">10 / 10 PASS</span></td>
+      <td>All 3 <code>.yar</code> files passed structural validation (<code>meta/strings/condition</code> &amp; balanced braces). Pattern evaluator matched <strong>4/4</strong> positive synthetic fixtures (<code>Gh0st</code>, <code>HEART</code>, config/commands, persistence indicators) and <strong>0/3</strong> negative clean fixtures (including a non-Gh0st ZIP/zlib stream). <em>Note: evaluated via PowerShell binary/regex verifier matching rule conditions; native <code>yara64.exe</code> / <code>yara</code> execution runs in VM1/VM2 during Week 15 lab demo.</em></td>
+    </tr>
+    <tr>
+      <td><strong>Sigma Schema &amp; Event Fixtures</strong></td>
+      <td><span class="badge-pass">12 / 12 PASS</span></td>
+      <td>All 4 <code>.yml</code> files passed SigmaHQ schema checks (required fields + MITRE <code>attack.t*</code> tags). Logic evaluator matched <strong>4/4</strong> attack-emulation Sysmon/7045 fixtures and fired <strong>0/4</strong> false positives on benign baseline events (<code>System32\rundll32.exe</code>, <code>GoogleUpdaterService</code>, <code>OneDrive</code> Run key, <code>System32\svchost.exe:443</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Scope Transparency:</strong> The 26/26 automated suite validates XML, schemas, binary packet construction, loopback TCP framing, and synthetic TP/TN detection logic on the workstation. Full OS-level Sysmon/Event Viewer capture (<code>EID 1, 3, 7, 8, 11, 12, 13, 22</code> and <code>System EID 7045</code>) and VM2 <code>tcpdump</code> + <code>vm2_fake_c2_listener.py</code> capture are executed inside the isolated Host-Only <code>VM1</code>/<code>VM2</code> lab during the Week 15 7-minute live demo (see <code>docs/Stage2_Demo_Script_7min.md</code>).
+</div>
+
+<h2>6. AI Usage Declaration (Section 8.6) &amp; Additional References</h2>
+<p><strong>Stage 2 AI Tool Declaration:</strong> Following Stage 1's use of Claude (Anthropic) for initial proposal/dossier drafting, <strong>Google Antigravity (Gemini)</strong> was used in Stage 2 to: (1) cross-verify Stage 1 open items against MITRE ATT&amp;CK and public vendor analyses, (2) draft the three technique analyses and tuned Sysmon XML configuration, (3) author the benign PowerShell emulation scripts, Python VM2 listener, YARA/Sigma rules, and automated validation harness, and (4) compile the Stage 2 report PDF. <strong>What AI was NOT used for:</strong> generating functional malware, modifying leaked Gh0st source code for execution, or acquiring/running live malware samples. Every team member has reviewed all scripts, rules, and claims and can explain them independently during Q&amp;A.</p>
+
+<p><strong>Stage 2 References (extending Stage 1 S1–S12):</strong></p>
+<ol start="13">
+  <li><strong>S13.</strong> Olaf Hartong, <em>sysmon-modular: Modular Sysmon configuration repository</em>. <a href="https://github.com/olafhartong/sysmon-modular">https://github.com/olafhartong/sysmon-modular</a></li>
+  <li><strong>S14.</strong> SwiftOnSecurity, <em>sysmon-config: Sysmon configuration file template</em>. <a href="https://github.com/SwiftOnSecurity/sysmon-config">https://github.com/SwiftOnSecurity/sysmon-config</a></li>
+  <li><strong>S15.</strong> MITRE ATT&amp;CK, <em>T1070.001 / T1685.005 — Clear Windows Event Logs</em> &amp; <em>SigmaHQ Specification</em>. <a href="https://attack.mitre.org/">https://attack.mitre.org/</a></li>
+</ol>
+
+</body>
+</html>

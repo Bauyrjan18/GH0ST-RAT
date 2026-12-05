@@ -1,0 +1,144 @@
+﻿{
+    "timestamp_utc":  "2026-12-05T11:27:06.3676780Z",
+    "sysmon_check":  {
+                         "name":  "Sysmon XML Schema \u0026 Event Coverage",
+                         "passed":  true,
+                         "detail":  "schemaversion=4.90; covered=ProcessCreate,NetworkConnect,DriverLoad,ImageLoad,CreateRemoteThread,FileCreate,RegistryEvent,DnsQuery"
+                     },
+    "emulation_checks":  [
+                             {
+                                 "name":  "Persistence SafeSandbox + Cleanup",
+                                 "passed":  true,
+                                 "detail":  "trace_created=True; cleanup_removed_dir=True"
+                             },
+                             {
+                                 "name":  "Gh0st 13-byte Header + RFC1950 zlib (78 9C)",
+                                 "passed":  true,
+                                 "detail":  "magic=Gh0st; total=89; uncomp=82; zlib=78 9C; decoded=\u0027VNVP_TEAM04_BENIGN_HEARTBEAT|SEQ=1|TOKEN...\u0027"
+                             },
+                             {
+                                 "name":  "Loopback TCP Beacon Exchange",
+                                 "passed":  true,
+                                 "detail":  "port=63778; rx_bytes=89; magic=Gh0st; zlib=78 9C"
+                             }
+                         ],
+    "yara_checks":  [
+                        {
+                            "name":  "Syntax Structure: gh0st_rat_c2_magic_zlib.yar",
+                            "passed":  true,
+                            "detail":  "meta=True; strings=True; condition=True; braces=8/8"
+                        },
+                        {
+                            "name":  "Syntax Structure: gh0st_rat_config_delimiters_and_exports.yar",
+                            "passed":  true,
+                            "detail":  "meta=True; strings=True; condition=True; braces=1/1"
+                        },
+                        {
+                            "name":  "Syntax Structure: gh0st_rat_persistence_and_loader_indicators.yar",
+                            "passed":  true,
+                            "detail":  "meta=True; strings=True; condition=True; braces=1/1"
+                        },
+                        {
+                            "name":  "Corpus Match: negative_clean_readme.txt",
+                            "passed":  true,
+                            "detail":  "expected_hit=False; R1=False; R2=False; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: negative_clean_sysinfo.txt",
+                            "passed":  true,
+                            "detail":  "expected_hit=False; R1=False; R2=False; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: negative_clean_zip_zlib.bin",
+                            "passed":  true,
+                            "detail":  "expected_hit=False; R1=False; R2=False; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: positive_c2_gh0st.bin",
+                            "passed":  true,
+                            "detail":  "expected_hit=True; R1=True; R2=False; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: positive_c2_heart.bin",
+                            "passed":  true,
+                            "detail":  "expected_hit=True; R1=True; R2=False; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: positive_config_and_commands.bin",
+                            "passed":  true,
+                            "detail":  "expected_hit=True; R1=False; R2=True; R3=False"
+                        },
+                        {
+                            "name":  "Corpus Match: positive_persistence_indicators.bin",
+                            "passed":  true,
+                            "detail":  "expected_hit=True; R1=False; R2=False; R3=True"
+                        }
+                    ],
+    "sigma_checks":  [
+                         {
+                             "name":  "Sigma Schema: win_sysmon_gh0st_rundll32_nonstandard_path.yml",
+                             "passed":  true,
+                             "detail":  "missing_keys=0; has_mitre_tag=True"
+                         },
+                         {
+                             "name":  "Sigma Schema: win_sysmon_gh0st_run_key_rundll32_persistence.yml",
+                             "passed":  true,
+                             "detail":  "missing_keys=0; has_mitre_tag=True"
+                         },
+                         {
+                             "name":  "Sigma Schema: win_sysmon_gh0st_service_and_remoteaccess_persistence.yml",
+                             "passed":  true,
+                             "detail":  "missing_keys=0; has_mitre_tag=True"
+                         },
+                         {
+                             "name":  "Sigma Schema: win_sysmon_gh0st_svchost_anomalous_network_or_injection.yml",
+                             "passed":  true,
+                             "detail":  "missing_keys=0; has_mitre_tag=True"
+                         },
+                         {
+                             "name":  "Fixture: TP_Rundll32_Temp_Shellex",
+                             "passed":  true,
+                             "detail":  "expected=True; matched=True"
+                         },
+                         {
+                             "name":  "Fixture: TN_Rundll32_System32_Legit",
+                             "passed":  true,
+                             "detail":  "expected=False; matched=False"
+                         },
+                         {
+                             "name":  "Fixture: TP_RemoteAccess_Registry_Hijack",
+                             "passed":  true,
+                             "detail":  "expected=True; matched=True"
+                         },
+                         {
+                             "name":  "Fixture: TN_Normal_Service_Query",
+                             "passed":  true,
+                             "detail":  "expected=False; matched=False"
+                         },
+                         {
+                             "name":  "Fixture: TP_RunKey_Rundll32",
+                             "passed":  true,
+                             "detail":  "expected=True; matched=True"
+                         },
+                         {
+                             "name":  "Fixture: TN_RunKey_OneDrive",
+                             "passed":  true,
+                             "detail":  "expected=False; matched=False"
+                         },
+                         {
+                             "name":  "Fixture: TP_Svchost_Masquerade_Port8000",
+                             "passed":  true,
+                             "detail":  "expected=True; matched=True"
+                         },
+                         {
+                             "name":  "Fixture: TN_Svchost_Legit_Port443",
+                             "passed":  true,
+                             "detail":  "expected=False; matched=False"
+                         }
+                     ],
+    "summary":  {
+                    "total_checks":  26,
+                    "passed":  26,
+                    "failed":  0
+                }
+}

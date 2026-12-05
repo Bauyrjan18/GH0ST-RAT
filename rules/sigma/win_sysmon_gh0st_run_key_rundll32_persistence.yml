@@ -1,0 +1,37 @@
+title: Gh0st RAT Registry Run Key Persistence via Rundll32 or Staged Binary
+id: 3a7c1d88-90e3-4f21-b444-33c2d4e5f603
+status: experimental
+description: |
+  Detects modifications to Windows Run/RunOnce registry keys (Sysmon Event ID 12/13)
+  referencing rundll32.exe, binaries in Temp/ProgramData, or benign lab test markers,
+  reflecting Gh0st RAT Run-key persistence documented in MITRE ATT&CK (S0032) and NCC Group (S9).
+references:
+  - https://attack.mitre.org/software/S0032/
+  - https://www.nccgroup.com/research/decoding-network-data-from-a-gh0st-rat-variant/
+author: Estai Zhassulan (Team 4 - CYB3003-ENG-1)
+date: 2026-12-05
+tags:
+  - attack.persistence
+  - attack.t1547.001
+  - attack.s0032
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_run_key:
+    EventID:
+      - 12
+      - 13
+    TargetObject|contains:
+      - '\Software\Microsoft\Windows\CurrentVersion\Run\'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunOnce\'
+  selection_details:
+    Details|contains:
+      - 'rundll32'
+      - 'C:\ProgramData\'
+      - '\Temp\'
+      - 'vnvp_emulation'
+  condition: selection_run_key and selection_details
+falsepositives:
+  - Legitimate user-space updaters or software installers launching helper scripts at logon
+level: medium

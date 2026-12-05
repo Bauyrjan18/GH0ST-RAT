@@ -1,0 +1,62 @@
+title: Gh0st RAT Svchost Process Masquerading, Thread Injection, or Anomalous C2 Connection
+id: 9f0b5e21-7d34-49c2-a119-44d3e5f60704
+status: experimental
+description: |
+  Detects defense evasion and C2 behaviors associated with Gh0st RAT:
+    1. Sysmon EID 8 (CreateRemoteThread) targeting svchost.exe from non-system processes
+       (reflecting Command_Create&Inject / T1055).
+    2. Sysmon EID 3 (NetworkConnect) by a process masquerading as svchost.exe outside
+       System32/SysWOW64 or connecting to documented Gh0st RAT / dynamic DNS ports (S6, S7, S9).
+    3. Sysmon EID 22 (DnsQuery) to dynamic DNS or blog dead-drop hosts (S7, S8).
+references:
+  - https://cysinfo.com/hunting-and-decrypting-communications-of-gh0st-rat-in-memory/
+  - https://cybersecurity.att.com/blogs/labs-research/the-odd-case-of-a-gh0strat-variant
+author: Estai Zhassulan (Team 4 - CYB3003-ENG-1)
+date: 2026-12-05
+tags:
+  - attack.defense_evasion
+  - attack.command_and_control
+  - attack.t1055
+  - attack.t1036
+  - attack.t1095
+  - attack.t1568.001
+  - attack.s0032
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection_inject:
+    EventID: 8
+    TargetImage|endswith: '\svchost.exe'
+  filter_inject_system:
+    SourceImage|startswith:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+  selection_net_masquerade:
+    EventID: 3
+    Image|endswith: '\svchost.exe'
+  filter_legit_svchost:
+    Image:
+      - 'C:\Windows\System32\svchost.exe'
+      - 'C:\Windows\SysWOW64\svchost.exe'
+  selection_net_ports:
+    EventID: 3
+    DestinationPort:
+      - 2011
+      - 2013
+      - 3654
+      - 8000
+      - 18076
+      - 19931
+  selection_dns_dyndns:
+    EventID: 22
+    QueryName|contains:
+      - 'noip.cn'
+      - 'no-ip.'
+      - 'blog.sina.com.cn'
+      - 'gh0st-emu.lab.local'
+  condition: (selection_inject and not filter_inject_system) or (selection_net_masquerade and not filter_legit_svchost) or selection_net_ports or selection_dns_dyndns
+falsepositives:
+  - Custom local development servers listening on TCP 8000
+  - Legitimate security/debugging tools creating remote threads
+level: high

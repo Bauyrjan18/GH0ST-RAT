@@ -1,0 +1,120 @@
+<!--
+  VNVP Course Project — Team 4 (CYB3003-ENG-1)
+  Specimen: Gh0st RAT (2009) — Stage 2 Tuned Sysmon Configuration
+  Community Baseline References:
+    - Olaf Hartong, sysmon-modular (https://github.com/olafhartong/sysmon-modular)
+    - SwiftOnSecurity, sysmon-config (https://github.com/SwiftOnSecurity/sysmon-config)
+  Covers Stage 1 Section 3.3 required Sysmon Events: 1, 3, 6, 7, 8, 11, 12, 13, 14, 22
+  Install inside isolated VM1 (Admin): sysmon64.exe -accepteula -i sysmonconfig-gh0st-stage2.xml
+-->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256,md5</HashAlgorithms>
+  <CheckRevocation/>
+
+  <EventFiltering>
+    <!-- Event ID 1: Process Creation (T1218.011, T1140, T1059) -->
+    <RuleGroup name="Gh0st_ProcessCreate_Include" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image name="T1218.011_Rundll32" condition="end with">rundll32.exe</Image>
+        <Image name="T1059_Cmd" condition="end with">cmd.exe</Image>
+        <Image name="T1059_PowerShell" condition="end with">powershell.exe</Image>
+        <Image name="T1543.003_ScExe" condition="end with">sc.exe</Image>
+        <Image name="T1036_Svchost" condition="end with">svchost.exe</Image>
+        <Image name="T1036_Dwm" condition="end with">dwm.exe</Image>
+        <Image name="T1070.001_Wevtutil" condition="end with">wevtutil.exe</Image>
+        <Image name="Suspicious_Temp_Exec" condition="contains">\Temp\</Image>
+        <Image name="Suspicious_ProgramData_Exec" condition="begin with">C:\ProgramData\</Image>
+        <Image name="Suspicious_DIFXE_Exec" condition="contains">\DIFXE\</Image>
+        <CommandLine name="Rundll32_Shellex_Export" condition="contains">Shellex</CommandLine>
+        <CommandLine name="Gh0st_Update_Arg" condition="contains">Gh0st Update</CommandLine>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event ID 3: Network Connection (T1095, T1036) -->
+    <RuleGroup name="Gh0st_NetworkConnect_Include" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image name="Svchost_Outbound" condition="end with">svchost.exe</Image>
+        <Image name="Rundll32_Outbound" condition="end with">rundll32.exe</Image>
+        <Image name="PowerShell_Emulation" condition="end with">powershell.exe</Image>
+        <Image name="Temp_Process_Outbound" condition="contains">\Temp\</Image>
+        <Image name="ProgramData_Outbound" condition="begin with">C:\ProgramData\</Image>
+        <DestinationPort name="Lab_C2_8000" condition="is">8000</DestinationPort>
+        <DestinationPort name="Report_Port_2011" condition="is">2011</DestinationPort>
+        <DestinationPort name="Report_Port_2013" condition="is">2013</DestinationPort>
+        <DestinationPort name="Report_Port_19931" condition="is">19931</DestinationPort>
+        <DestinationPort name="Report_Port_3654" condition="is">3654</DestinationPort>
+        <DestinationPort name="Report_Port_18076" condition="is">18076</DestinationPort>
+        <DestinationIp name="Lab_VM2_Monitor" condition="is">192.168.56.20</DestinationIp>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event ID 6: Driver Load (Stage 1 RESSDT.SYS SSDT unhooking detection) -->
+    <RuleGroup name="Gh0st_DriverLoad_Exclude" groupRelation="or">
+      <DriverLoad onmatch="exclude">
+        <Signature name="Microsoft_Signed_Drivers" condition="contains">Microsoft Windows</Signature>
+      </DriverLoad>
+    </RuleGroup>
+
+    <!-- Event ID 7: Image / DLL Load (T1574.001, T1129, T1218.011) -->
+    <RuleGroup name="Gh0st_ImageLoad_Include" groupRelation="or">
+      <ImageLoad onmatch="include">
+        <Image name="Svchost_DLL_Load" condition="end with">svchost.exe</Image>
+        <Image name="Rundll32_DLL_Load" condition="end with">rundll32.exe</Image>
+        <ImageLoaded name="NonStandard_Temp_Image" condition="contains">\Temp\</ImageLoaded>
+        <ImageLoaded name="NonStandard_ProgramData_Image" condition="begin with">C:\ProgramData\</ImageLoaded>
+        <ImageLoaded name="Classic_Svchost_DLL" condition="end with">SVCHOST.DLL</ImageLoaded>
+        <ImageLoaded name="Phish_SqlVersion9_DLL" condition="end with">SqlVersion9.dll</ImageLoaded>
+      </ImageLoad>
+    </RuleGroup>
+
+    <!-- Event ID 8: CreateRemoteThread (T1055 Command_Create&Inject) -->
+    <RuleGroup name="Gh0st_CreateRemoteThread_Include" groupRelation="or">
+      <CreateRemoteThread onmatch="include">
+        <TargetImage name="Inject_Into_Svchost" condition="end with">svchost.exe</TargetImage>
+        <TargetImage name="Inject_Into_Explorer" condition="end with">explorer.exe</TargetImage>
+        <SourceImage name="Inject_From_Temp" condition="contains">\Temp\</SourceImage>
+        <SourceImage name="Inject_From_ProgramData" condition="begin with">C:\ProgramData\</SourceImage>
+        <SourceImage name="Inject_From_Rundll32" condition="end with">rundll32.exe</SourceImage>
+      </CreateRemoteThread>
+    </RuleGroup>
+
+    <!-- Event ID 11: File Create (T1105, Stage 1 dropped artifacts) -->
+    <RuleGroup name="Gh0st_FileCreate_Include" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename name="Drop_DIFXE" condition="contains">\DIFXE\</TargetFilename>
+        <TargetFilename name="Drop_ProgramData_HIDMgr" condition="begin with">C:\ProgramData\HIDMgr</TargetFilename>
+        <TargetFilename name="Drop_ProgramData_Rascon" condition="begin with">C:\ProgramData\Rascon</TargetFilename>
+        <TargetFilename name="Drop_ProgramData_TrkSvr" condition="begin with">C:\ProgramData\TrkSvr</TargetFilename>
+        <TargetFilename name="Drop_Sys_Driver" condition="end with">.sys</TargetFilename>
+        <TargetFilename name="Drop_Temp_DLL" condition="contains">\Temp\</TargetFilename>
+        <TargetFilename name="Drop_Emulation_Folder" condition="contains">\vnvp_emulation\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- Event ID 12, 13, 14: Registry Persistence (T1543.003, T1547.001, S8 RemoteAccess) -->
+    <RuleGroup name="Gh0st_RegistryEvent_Include" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject name="T1547.001_HKCU_Run" condition="contains">\Software\Microsoft\Windows\CurrentVersion\Run</TargetObject>
+        <TargetObject name="T1543.003_Services" condition="begin with">HKLM\SYSTEM\CurrentControlSet\Services\</TargetObject>
+        <TargetObject name="S8_RemoteAccess_RouterManagers" condition="contains">\Services\RemoteAccess\RouterManagers\Ip</TargetObject>
+        <TargetObject name="S7_DirectX_Service" condition="contains">DirectX</TargetObject>
+        <TargetObject name="S7_DirecastX_Service" condition="contains">DirecastX</TargetObject>
+        <TargetObject name="S9_HIDMgr_Service" condition="contains">\Services\HIDMgr</TargetObject>
+        <TargetObject name="S9_RasconMan_Service" condition="contains">\Services\RasconMan</TargetObject>
+        <TargetObject name="S9_TrkSvr_Service" condition="contains">\Services\TrkSvr</TargetObject>
+        <TargetObject name="Lab_Emulation_Service" condition="contains">VNVP_GhostEmu</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+
+    <!-- Event ID 22: DNS Query (T1568.001 Dynamic DNS & Dead-Drop lookups) -->
+    <RuleGroup name="Gh0st_DnsQuery_Include" groupRelation="or">
+      <DnsQuery onmatch="include">
+        <QueryName name="DynDNS_Noip_CN" condition="contains">noip.cn</QueryName>
+        <QueryName name="DynDNS_Noip" condition="contains">no-ip.</QueryName>
+        <QueryName name="DynDNS_DynDNS" condition="contains">dyndns.</QueryName>
+        <QueryName name="S8_Sina_Blog_DeadDrop" condition="contains">blog.sina.com.cn</QueryName>
+        <QueryName name="Lab_Emulation_DNS" condition="contains">gh0st-emu.lab.local</QueryName>
+      </DnsQuery>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

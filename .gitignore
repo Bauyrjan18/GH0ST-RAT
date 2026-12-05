@@ -1,0 +1,22 @@
+# Temporary test outputs and generated artifacts
+tests/output/
+*.evtx
+*.pcap
+*.pcapng
+*.dmp
+*.vmem
+
+# Local OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.log
+
+# Never commit raw binaries or live samples (Section 8 Safety Rule)
+*.exe
+*.dll
+*.sys
+samples/
+live_samples/

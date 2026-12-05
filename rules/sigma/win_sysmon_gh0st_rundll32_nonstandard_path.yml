@@ -1,0 +1,41 @@
+title: Gh0st RAT Loader Proxy Execution via Rundll32 from Non-Standard Paths
+id: 6d4e2a10-4b1a-4c8f-9e32-11a0b2c3d401
+status: experimental
+description: |
+  Detects rundll32.exe launching payloads from user-writable or non-standard paths
+  (e.g., %TEMP%, C:\ProgramData, or single-level root directories C:\<rand>\),
+  or invoking documented Gh0st RAT variant export functions such as Shellex,
+  matching behavior documented in Splunk (S8) and AT&T Cybersecurity (S7).
+references:
+  - https://www.splunk.com/en_us/blog/security/detecting-ghost-rat-cloverplus-adware-loader-analysis.html
+  - https://cybersecurity.att.com/blogs/labs-research/the-odd-case-of-a-gh0strat-variant
+author: Estai Zhassulan (Team 4 - CYB3003-ENG-1)
+date: 2026-12-05
+tags:
+  - attack.defense_evasion
+  - attack.t1218.011
+  - attack.t1140
+  - attack.s0032
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith: '\rundll32.exe'
+  selection_susp_path:
+    CommandLine|contains:
+      - '\AppData\Local\Temp\'
+      - '\Windows\Temp\'
+      - 'C:\ProgramData\'
+      - '\vnvp_emulation\'
+      - 'Shellex'
+  selection_nonstandard_ext:
+    CommandLine|re: '(?i)rundll32(\.exe)?\s+["'']?C:\\[^\\]+\\[^\\]+\.(dat|tmp|bin|txt|png|jpg)'
+  filter_benign_system32:
+    CommandLine|contains:
+      - 'C:\Windows\System32\'
+      - 'C:\Windows\SysWOW64\'
+  condition: selection_img and (selection_susp_path or selection_nonstandard_ext) and not filter_benign_system32
+falsepositives:
+  - Legitimate legacy installers running temporary DLLs via rundll32 from %TEMP%
+level: high
